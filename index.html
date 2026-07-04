@@ -124,6 +124,7 @@ input[type=file] { display: none; }
   <button class="action-btn light" id="btnList" onclick="setView('list')">📄 清單檢視</button>
   <button class="action-btn dark" id="btnAll" onclick="setFilter('all')">全部品項</button>
   <button class="action-btn warn-btn" id="btnUnbought" onclick="setFilter('unbought')">⚠️ 只看未買齊</button>
+  <button class="action-btn light" id="btnGroupShop" onclick="toggleGroupShop()">🏪 依店家分組</button>
   <button class="action-btn light" onclick="copyAll()">📋 複製整理文字</button>
   <button class="action-btn danger-btn" onclick="clearAll()">清空全部</button>
 </div>
@@ -362,17 +363,45 @@ function clearAll() {
   items=[]; save(); render(); showToast("已清空");
 }
 
+var groupShop = false;
+
+function toggleGroupShop() {
+  groupShop = !groupShop;
+  document.getElementById("btnGroupShop").className = "action-btn " + (groupShop ? "dark" : "light");
+  render();
+}
+
 function render() {
   var sec = document.getElementById("itemsSec");
   document.getElementById("hCount").textContent = items.length+" 筆";
   var list = filterMode==="unbought" ? items.filter(function(x){ return (x.boughtQty||0) < x.qty; }) : items;
   if (!list.length) { sec.innerHTML='<div class="empty-state">'+(filterMode==="unbought"?"🎉 全部買齊了！":"還沒有品項")+'</div>'; return; }
-  var unbought=list.filter(function(x){ return (x.boughtQty||0) < x.qty; });
-  var bought=list.filter(function(x){ return (x.boughtQty||0) >= x.qty; });
-  var html="";
-  if (unbought.length) { html+='<div class="section-head">🛒 尚未採購（'+unbought.length+'）</div>'+unbought.map(renderItem).join(""); }
-  if (bought.length) { html+='<div class="section-head">✅ 已採購（'+bought.length+'）</div>'+bought.map(renderItem).join(""); }
-  sec.innerHTML=html;
+
+  var html = "";
+
+  if (groupShop) {
+    // 依店家分組
+    var shopMap = {};
+    list.forEach(function(it) {
+      var shop = it.shop || "（未填店家）";
+      if (!shopMap[shop]) shopMap[shop] = [];
+      shopMap[shop].push(it);
+    });
+    Object.keys(shopMap).forEach(function(shop) {
+      var shopItems = shopMap[shop];
+      var unboughtCount = shopItems.filter(function(x){ return (x.boughtQty||0) < x.qty; }).length;
+      html += '<div class="section-head">🏪 ' + esc(shop) + '（' + shopItems.length + ' 項' + (unboughtCount > 0 ? '，還差 ' + unboughtCount + ' 項' : '，全部買齊✅') + '）</div>';
+      html += shopItems.map(renderItem).join("");
+    });
+  } else {
+    // 依採購狀態分組
+    var unbought = list.filter(function(x){ return (x.boughtQty||0) < x.qty; });
+    var bought = list.filter(function(x){ return (x.boughtQty||0) >= x.qty; });
+    if (unbought.length) { html += '<div class="section-head">🛒 尚未採購（'+unbought.length+'）</div>'+unbought.map(renderItem).join(""); }
+    if (bought.length) { html += '<div class="section-head">✅ 已採購（'+bought.length+'）</div>'+bought.map(renderItem).join(""); }
+  }
+
+  sec.innerHTML = html;
 }
 
 function renderItem(it) {
