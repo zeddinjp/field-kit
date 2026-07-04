@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>現場下單登記</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f7; color: #1c1c1e; min-height: 100vh; padding-bottom: 30px; }
+.header { background: #2d2318; color: #fff; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+.header-title { font-size: 18px; font-weight: 800; }
+.header-count { font-size: 13px; color: #cbbfa8; }
+.form-card { background: #fff; border-radius: 14px; margin: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.form-title { font-size: 14px; font-weight: 700; color: #b5562f; margin-bottom: 14px; }
+.field-label { font-size: 12px; color: #6b6b6b; margin-bottom: 4px; display: block; }
+.field-group { margin-bottom: 12px; }
+.field-input, .field-textarea { width: 100%; border: 1px solid #e0e0e0; border-radius: 10px; padding: 11px 13px; font-size: 15px; background: #fafafa; color: #1c1c1e; font-family: inherit; }
+.field-row { display: flex; gap: 10px; }
+.field-row .field-group { flex: 1; }
+.photo-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+.photo-btn { flex: 1; border: 1.5px solid #e0e0e0; background: #fafafa; border-radius: 10px; padding: 12px; text-align: center; font-size: 13px; color: #666; cursor: pointer; }
+.photo-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; display: block; margin-bottom: 8px; }
+.style-row { display: flex; gap: 8px; margin-bottom: 6px; }
+.style-row input { flex: 1; }
+.style-del { background: #f2f2f7; border: none; border-radius: 10px; width: 40px; color: #d03b2f; font-size: 18px; cursor: pointer; }
+.add-style-btn { width: 100%; border: 1.5px dashed #d0d0d0; border-radius: 10px; padding: 10px; background: none; color: #888; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-add { width: 100%; background: #1c1c1e; color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; margin-top: 4px; }
+.action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 14px 10px; }
+.action-btn { border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.dark { background: #1c1c1e; color: #fff; }
+.light { background: #fff; color: #1c1c1e; border: 1px solid #e0e0e0; }
+.danger-btn { background: #fff; color: #d03b2f; border: 1px solid #ffd0ce; }
+.warn-btn { background: #fff8e6; color: #9a6c00; border: 1px solid #f0d98a; }
+.filter-active { background: #fff3e0; color: #b5562f; border: 1px solid #f0c090; }
+.items-section { margin: 0 14px; }
+.section-head { font-size: 12px; font-weight: 700; color: #888; letter-spacing: 0.05em; margin: 14px 0 8px; }
+.item-card { background: #fff; border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.item-card.bought { opacity: 0.55; }
+.item-photo { width: 100%; height: 160px; object-fit: cover; display: block; }
+.item-photo-ph { width: 100%; height: 70px; display: flex; align-items: center; justify-content: center; background: #f2f2f7; color: #bbb; font-size: 12px; }
+.item-body { padding: 12px 14px; }
+.item-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.item-sub { font-size: 12px; color: #888; margin-bottom: 8px; line-height: 1.6; }
+.item-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #eee; }
+.item-actions { display: flex; gap: 6px; }
+.ia-btn { background: none; border: 1px solid #e0e0e0; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.ia-btn.green { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+.ia-btn.orange { background: #fff3e0; color: #b5562f; border-color: #f0c090; }
+.ia-btn.red { color: #d03b2f; border-color: #ffd0ce; }
+.item-row { background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.item-row.bought { opacity: 0.55; }
+.item-row-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.item-row-thumb-ph { width: 48px; height: 48px; border-radius: 8px; background: #f2f2f7; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.item-row-info { flex: 1; min-width: 0; }
+.item-row-name { font-size: 14px; font-weight: 600; }
+.item-row-sub { font-size: 12px; color: #888; margin-top: 2px; }
+.item-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: flex-end; }
+.modal-overlay.open { display: flex; }
+.modal-sheet { background: #f2f2f7; border-radius: 20px 20px 0 0; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+.modal-title { font-size: 17px; font-weight: 800; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions button { flex: 1; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.modal-cancel { background: #e0e0e0; color: #1c1c1e; }
+.modal-save { background: #1c1c1e; color: #fff; }
+.empty-state { text-align: center; padding: 40px 20px; color: #bbb; font-size: 14px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 300; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-title">📦 現場下單登記</div>
+  <div class="header-count" id="hCount">0 筆</div>
+</div>
+
+<div class="form-card">
+  <div class="form-title">新增登記</div>
+  <div id="newPhotoSec">
+    <div class="photo-btns">
+      <div class="photo-btn" onclick="triggerPhoto('new',true)">📷 拍照</div>
+      <div class="photo-btn" onclick="triggerPhoto('new',false)">🖼 選圖</div>
+    </div>
+  </div>
+  <input type="file" id="newPhotoInput" accept="image/*" onchange="onPhoto(event,'new')">
+
+  <div class="field-group">
+    <span class="field-label">商品名稱</span>
+    <input class="field-input" id="fName" placeholder="例如：muji 隨身牙膏錠 20入">
+  </div>
+  <div class="field-group">
+    <span class="field-label">款式 / 顏色（可新增多個）</span>
+    <div id="newStyleRows"></div>
+    <button class="add-style-btn" onclick="addStyle('new')">＋ 新增款式</button>
+  </div>
+  <div class="field-group">
+    <span class="field-label">店家</span>
+    <input class="field-input" id="fShop" placeholder="例如：藥妝店 A、唐吉訶德">
+  </div>
+  <div class="field-row">
+    <div class="field-group">
+      <span class="field-label">需求數量</span>
+      <input class="field-input" id="fQty" type="number" value="1" min="1">
+    </div>
+    <div class="field-group">
+      <span class="field-label">售價（單價）</span>
+      <input class="field-input" id="fPrice" type="number" placeholder="0">
+    </div>
+  </div>
+  <div class="field-group">
+    <span class="field-label">成本</span>
+    <input class="field-input" id="fCost" type="number" placeholder="0">
+  </div>
+  <div class="field-group">
+    <span class="field-label">客人（選填）</span>
+    <input class="field-input" id="fCustomer" placeholder="可先不填，之後再補">
+  </div>
+  <button class="btn-add" onclick="addItem()">＋ 加入清單</button>
+</div>
+
+<div class="action-btns">
+  <button class="action-btn dark" id="btnCard" onclick="setView('card')">📋 卡片檢視</button>
+  <button class="action-btn light" id="btnList" onclick="setView('list')">📄 清單檢視</button>
+  <button class="action-btn dark" id="btnAll" onclick="setFilter('all')">全部品項</button>
+  <button class="action-btn warn-btn" id="btnUnbought" onclick="setFilter('unbought')">⚠️ 只看未買齊</button>
+  <button class="action-btn light" onclick="copyAll()">📋 複製整理文字</button>
+  <button class="action-btn danger-btn" onclick="clearAll()">清空全部</button>
+</div>
+
+<div class="items-section" id="itemsSec"></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modal" onclick="modalBgClick(event)">
+  <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<input type="file" id="editPhotoInput" accept="image/*" onchange="onPhoto(event,'edit')">
+
+<script>
+var SK = "jpfk_v3";
+var items = [], viewMode = "card", filterMode = "all";
+var editId = null, newPhoto = null, editPhoto = null;
+var newStyles = [], editStyles = [];
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function load() { try { items = JSON.parse(localStorage.getItem(SK)) || []; } catch(e) { items = []; } }
+function save() { try { localStorage.setItem(SK, JSON.stringify(items)); } catch(e) { showToast("儲存失敗"); } }
+function showToast(m) { var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },1800); }
+
+// Photo
+function triggerPhoto(mode, useCamera) {
+  var id = mode === "new" ? "newPhotoInput" : "editPhotoInput";
+  var el = document.getElementById(id);
+  if (useCamera) el.setAttribute("capture","environment"); else el.removeAttribute("capture");
+  el.click();
+}
+function onPhoto(event, mode) {
+  var file = event.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement("canvas");
+      var s = Math.min(1, 800/img.width);
+      c.width = img.width*s; c.height = img.height*s;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      var data = c.toDataURL("image/jpeg",0.72);
+      if (mode === "new") { newPhoto = data; renderNewPhoto(); }
+      else { editPhoto = data; renderEditPhoto(); }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = "";
+}
+function renderNewPhoto() {
+  var el = document.getElementById("newPhotoSec");
+  if (newPhoto) {
+    el.innerHTML = '<img class="photo-preview" src="'+newPhoto+'">' +
+      '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'new\',true)">📷 重拍</div><div class="photo-btn" onclick="triggerPhoto(\'new\',false)">🖼 換圖</div></div>';
+  } else {
+    el.innerHTML = '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'new\',true)">📷 拍照</div><div class="photo-btn" onclick="triggerPhoto(\'new\',false)">🖼 選圖</div></div>';
+  }
+}
+function renderEditPhoto() {
+  var el = document.getElementById("editPhotoSec"); if (!el) return;
+  el.innerHTML = editPhoto
+    ? '<img class="photo-preview" src="'+editPhoto+'">' +
+      '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 重拍</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 換圖</div></div>'
+    : '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 拍照</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 選圖</div></div>';
+}
+
+// Styles
+function syncStyles(prefix) {
+  var rows = document.querySelectorAll("#"+prefix+"StyleRows .sInput");
+  var arr = prefix === "new" ? newStyles : editStyles;
+  rows.forEach(function(el,i){ arr[i] = el.value; });
+}
+function renderStyles(prefix) {
+  var arr = prefix === "new" ? newStyles : editStyles;
+  var varName = prefix === "new" ? "newStyles" : "editStyles";
+  var el = document.getElementById(prefix+"StyleRows"); if (!el) return;
+  el.innerHTML = arr.map(function(v,i){
+    return '<div class="style-row">' +
+      '<input class="field-input sInput" value="'+esc(v)+'" oninput="'+varName+'['+i+']=this.value" placeholder="例如：黑色 / M">' +
+      '<button class="style-del" onclick="removeStyle(\''+prefix+'\','+i+')">✕</button>' +
+    '</div>';
+  }).join("");
+}
+function addStyle(prefix) {
+  syncStyles(prefix);
+  if (prefix === "new") newStyles.push(""); else editStyles.push("");
+  renderStyles(prefix);
+}
+function removeStyle(prefix, i) {
+  syncStyles(prefix);
+  if (prefix === "new") newStyles.splice(i,1); else editStyles.splice(i,1);
+  renderStyles(prefix);
+}
+
+// Add item
+function addItem() {
+  var name = (document.getElementById("fName").value||"").trim();
+  if (!name) { showToast("請輸入商品名稱"); return; }
+  syncStyles("new");
+  items.unshift({
+    id: uid(), name: name,
+    styles: newStyles.map(function(v){return v.trim();}).filter(Boolean),
+    shop: (document.getElementById("fShop").value||"").trim(),
+    qty: parseInt(document.getElementById("fQty").value)||1,
+    price: (document.getElementById("fPrice").value||"").trim(),
+    cost: (document.getElementById("fCost").value||"").trim(),
+    customer: (document.getElementById("fCustomer").value||"").trim(),
+    photo: newPhoto, bought: false
+  });
+  save();
+  ["fName","fShop","fCost","fCustomer"].forEach(function(id){ document.getElementById(id).value=""; });
+  document.getElementById("fQty").value="1";
+  document.getElementById("fPrice").value="";
+  newPhoto=null; newStyles=[];
+  renderNewPhoto(); renderStyles("new");
+  render(); showToast("已加入清單 ✓");
+}
+
+function openBoughtModal(id) {
+  var it = items.find(function(x){return x.id===id;}); if (!it) return;
+  var current = it.boughtQty !== undefined ? it.boughtQty : (it.bought ? it.qty : 0);
+  document.getElementById("modalSheet").innerHTML =
+    '<div class="modal-title">登記採購數量</div>' +
+    '<div style="background:#f2f2f7;border-radius:10px;padding:12px 14px;margin-bottom:16px;">' +
+      '<div style="font-size:15px;font-weight:700;">'+esc(it.name)+'</div>' +
+      '<div style="font-size:13px;color:#888;margin-top:4px;">需求 '+it.qty+' 個</div>' +
+    '</div>' +
+    '<div class="field-group"><span class="field-label">今天實際買到幾個？</span>' +
+      '<div style="display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 0;">' +
+        '<button style="width:48px;height:48px;border-radius:50%;border:none;background:#e0e0e0;font-size:24px;font-weight:700;cursor:pointer;" onclick="changeBoughtQty(-1)">−</button>' +
+        '<span id="boughtQtyVal" style="font-size:32px;font-weight:800;min-width:48px;text-align:center;">'+current+'</span>' +
+        '<button style="width:48px;height:48px;border-radius:50%;border:none;background:#e0e0e0;font-size:24px;font-weight:700;cursor:pointer;" onclick="changeBoughtQty(1)">＋</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-actions"><button class="modal-cancel" onclick="closeModal()">取消</button><button class="modal-save" onclick="saveBoughtQty(\''+id+'\')">儲存</button></div>';
+  document.getElementById("modal").classList.add("open");
+}
+
+var tempBoughtQty = 0;
+function changeBoughtQty(d) {
+  var el = document.getElementById("boughtQtyVal"); if (!el) return;
+  tempBoughtQty = Math.max(0, parseInt(el.textContent) + d);
+  el.textContent = tempBoughtQty;
+}
+function saveBoughtQty(id) {
+  var el = document.getElementById("boughtQtyVal");
+  var qty = el ? parseInt(el.textContent) : 0;
+  var it = items.find(function(x){return x.id===id;}); if (!it) return;
+  it.boughtQty = qty;
+  it.bought = qty >= it.qty;
+  save(); closeModal(); render(); showToast("已更新採購數量 ✓");
+}
+function deleteItem(id) {
+  if (!confirm("確定刪除？")) return;
+  items = items.filter(function(x){return x.id!==id;});
+  save(); render(); showToast("已刪除");
+}
+
+// Edit modal
+function openEdit(id) {
+  var it = items.find(function(x){return x.id===id;}); if (!it) return;
+  editId=id; editPhoto=it.photo||null; editStyles=(it.styles||[]).slice();
+  var photoHtml = editPhoto
+    ? '<img class="photo-preview" src="'+editPhoto+'"><div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 重拍</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 換圖</div></div>'
+    : '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 拍照</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 選圖</div></div>';
+  var styleRowsHtml = editStyles.map(function(v,i){
+    return '<div class="style-row"><input class="field-input sInput" value="'+esc(v)+'" oninput="editStyles['+i+']=this.value" placeholder="例如：黑色 / M"><button class="style-del" onclick="removeStyle(\'edit\','+i+')">✕</button></div>';
+  }).join("");
+  document.getElementById("modalSheet").innerHTML =
+    '<div class="modal-title">編輯品項</div>' +
+    '<div id="editPhotoSec">'+photoHtml+'</div>' +
+    '<div class="field-group"><span class="field-label">商品名稱</span><input class="field-input" id="eName" value="'+esc(it.name)+'"></div>' +
+    '<div class="field-group"><span class="field-label">款式 / 顏色</span><div id="editStyleRows">'+styleRowsHtml+'</div>' +
+      '<button class="add-style-btn" onclick="addStyle(\'edit\')">＋ 新增款式</button></div>' +
+    '<div class="field-group"><span class="field-label">店家</span><input class="field-input" id="eShop" value="'+esc(it.shop)+'"></div>' +
+    '<div class="field-row">' +
+      '<div class="field-group"><span class="field-label">需求數量</span><input class="field-input" id="eQty" type="number" value="'+it.qty+'"></div>' +
+      '<div class="field-group"><span class="field-label">售價</span><input class="field-input" id="ePrice" value="'+esc(it.price)+'"></div>' +
+    '</div>' +
+    '<div class="field-group"><span class="field-label">成本</span><input class="field-input" id="eCost" value="'+esc(it.cost||'')+'"></div>' +
+    '<div class="field-group"><span class="field-label">客人</span><input class="field-input" id="eCustomer" value="'+esc(it.customer)+'"></div>' +
+    '<div class="modal-actions"><button class="modal-cancel" onclick="closeModal()">取消</button><button class="modal-save" onclick="saveEdit()">儲存</button></div>';
+  document.getElementById("modal").classList.add("open");
+}
+function saveEdit() {
+  var it = items.find(function(x){return x.id===editId;}); if (!it) return;
+  syncStyles("edit");
+  it.name=(document.getElementById("eName").value||"").trim();
+  it.styles=editStyles.map(function(v){return v.trim();}).filter(Boolean);
+  it.shop=(document.getElementById("eShop").value||"").trim();
+  it.qty=parseInt(document.getElementById("eQty").value)||1;
+  it.price=(document.getElementById("ePrice").value||"").trim();
+  it.cost=(document.getElementById("eCost").value||"").trim();
+  it.customer=(document.getElementById("eCustomer").value||"").trim();
+  it.photo=editPhoto;
+  save(); closeModal(); render(); showToast("已儲存 ✓");
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+function modalBgClick(e) { if (e.target===document.getElementById("modal")) closeModal(); }
+
+// View/Filter
+function setView(v) {
+  viewMode=v;
+  document.getElementById("btnCard").className="action-btn "+(v==="card"?"dark":"light");
+  document.getElementById("btnList").className="action-btn "+(v==="list"?"dark":"light");
+  render();
+}
+function setFilter(f) {
+  filterMode=f;
+  document.getElementById("btnAll").className="action-btn "+(f==="all"?"dark":"light");
+  document.getElementById("btnUnbought").className="action-btn "+(f==="unbought"?"filter-active":"warn-btn");
+  render();
+}
+
+function copyAll() {
+  var list = filterMode==="unbought" ? items.filter(function(x){return !x.bought;}) : items;
+  if (!list.length) { showToast("沒有項目"); return; }
+  var text = list.map(function(it){
+    var line = "・"+it.name;
+    if (it.styles&&it.styles.length) line += "／"+it.styles.join("、");
+    line += " ×"+it.qty;
+    if (it.price) line += "　$"+it.price;
+    if (it.cost) line += "（成本$"+it.cost+"）";
+    if (it.customer) line += "　("+it.customer+")";
+    if (it.shop) line += "　["+it.shop+"]";
+    if (it.bought) line += " ✓";
+    return line;
+  }).join("\n");
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ showToast("已複製 ✓"); });
+  else showToast("請手動複製");
+}
+function clearAll() {
+  if (!confirm("確定清空全部？")) return;
+  items=[]; save(); render(); showToast("已清空");
+}
+
+function render() {
+  var sec = document.getElementById("itemsSec");
+  document.getElementById("hCount").textContent = items.length+" 筆";
+  var list = filterMode==="unbought" ? items.filter(function(x){ return (x.boughtQty||0) < x.qty; }) : items;
+  if (!list.length) { sec.innerHTML='<div class="empty-state">'+(filterMode==="unbought"?"🎉 全部買齊了！":"還沒有品項")+'</div>'; return; }
+  var unbought=list.filter(function(x){ return (x.boughtQty||0) < x.qty; });
+  var bought=list.filter(function(x){ return (x.boughtQty||0) >= x.qty; });
+  var html="";
+  if (unbought.length) { html+='<div class="section-head">🛒 尚未採購（'+unbought.length+'）</div>'+unbought.map(renderItem).join(""); }
+  if (bought.length) { html+='<div class="section-head">✅ 已採購（'+bought.length+'）</div>'+bought.map(renderItem).join(""); }
+  sec.innerHTML=html;
+}
+
+function renderItem(it) {
+  var styles = it.styles||[];
+  var boughtQty = it.boughtQty !== undefined ? it.boughtQty : (it.bought ? it.qty : 0);
+  var isFull = boughtQty >= it.qty;
+  var isPartial = boughtQty > 0 && boughtQty < it.qty;
+  var sub=[];
+  if (styles.length) sub.push(styles.join("、"));
+  if (it.shop) sub.push("📍"+it.shop);
+  if (it.customer) sub.push("👤"+it.customer);
+  if (it.price) sub.push("售$"+it.price+(it.cost?"　成本$"+it.cost:""));
+  var subHtml = sub.length ? '<div class="item-sub">'+sub.map(esc).join("　")+'</div>' : "";
+  var qtyLabel = isFull ? "✅ 全數買齊 ×"+it.qty :
+    isPartial ? "⚡ 已買"+boughtQty+"／需"+it.qty : "需購 ×"+it.qty;
+  var qtyColor = isFull ? "#2e7d32" : isPartial ? "#b5562f" : "#1c1c1e";
+  var btnLabel = isFull ? "✅ 已買齊" : isPartial ? "⚡ 部分採購" : "⬜ 登記採購";
+  var btnClass = "ia-btn"+(isFull?" green":isPartial?" orange":"");
+  if (viewMode==="card") {
+    var photoHtml = it.photo ? '<img class="item-photo" src="'+it.photo+'">' : '<div class="item-photo-ph">尚無照片</div>';
+    return '<div class="item-card'+(isFull?" bought":"")+'">'+photoHtml+
+      '<div class="item-body">' +
+        '<div class="item-name">'+esc(it.name)+'</div>'+subHtml+
+        '<div class="item-footer">' +
+          '<span style="font-size:13px;font-weight:700;color:'+qtyColor+'">'+qtyLabel+'</span>' +
+          '<div class="item-actions">' +
+            '<button class="'+btnClass+'" onclick="openBoughtModal(\''+it.id+'\')">'+btnLabel+'</button>' +
+            '<button class="ia-btn" onclick="openEdit(\''+it.id+'\')">✏️</button>' +
+            '<button class="ia-btn red" onclick="deleteItem(\''+it.id+'\')">✕</button>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+  } else {
+    var thumb = it.photo ? '<img class="item-row-thumb" src="'+it.photo+'">' : '<div class="item-row-thumb-ph">📦</div>';
+    return '<div class="item-row'+(isFull?" bought":"")+'">'+thumb+
+      '<div class="item-row-info"><div class="item-row-name">'+esc(it.name)+'</div>'+(sub.length?'<div class="item-row-sub">'+sub.map(esc).join("・")+'</div>':'')+
+      '</div><div class="item-row-right"><span style="font-size:13px;font-weight:700;color:'+qtyColor+'">'+qtyLabel+'</span>' +
+      '<div class="item-actions">' +
+        '<button class="'+btnClass+'" onclick="openBoughtModal(\''+it.id+'\')">'+btnLabel+'</button>' +
+        '<button class="ia-btn" onclick="openEdit(\''+it.id+'\')">✏️</button>' +
+        '<button class="ia-btn red" onclick="deleteItem(\''+it.id+'\')">✕</button>' +
+      '</div></div></div>';
+  }
+}
+
+load(); render();
+</script>
+</body>
+</html>
