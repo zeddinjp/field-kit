@@ -6,12 +6,14 @@
 <title>現場下單登記</title>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+button { touch-action: manipulation; }
 body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f7; color: #1c1c1e; min-height: 100vh; padding-bottom: 30px; }
 .header { background: #2d2318; color: #fff; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
 .header-title { font-size: 18px; font-weight: 800; }
 .header-count { font-size: 13px; color: #cbbfa8; }
 .form-card { background: #fff; border-radius: 14px; margin: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-.form-title { font-size: 14px; font-weight: 700; color: #b5562f; margin-bottom: 14px; }
+.form-title { font-size: 14px; font-weight: 700; color: #b5562f; margin-bottom: 14px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.form-card.closed .form-title { margin-bottom: 0; }
 .field-label { font-size: 12px; color: #6b6b6b; margin-bottom: 4px; display: block; }
 .field-group { margin-bottom: 12px; }
 .field-input, .field-textarea { width: 100%; border: 1px solid #e0e0e0; border-radius: 10px; padding: 11px 13px; font-size: 15px; background: #fafafa; color: #1c1c1e; font-family: inherit; }
@@ -34,27 +36,67 @@ body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f
 .filter-active { background: #fff3e0; color: #b5562f; border: 1px solid #f0c090; }
 .items-section { margin: 0 14px; }
 .section-head { font-size: 14px; font-weight: 800; color: #2d2318; letter-spacing: 0.02em; margin: 16px 0 8px; padding: 8px 12px; background: #e8e0d5; border-radius: 10px; }
+
+/* 店家快速跳轉列 + 店家分組（可固定、可收合） */
+.shop-jump { position: sticky; top: 0; z-index: 30; background: #f2f2f7; margin: 0 -14px; padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.chip { flex-shrink: 0; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 17px; background: #fff; border: 1px solid #e0e0e0; font-size: 13px; font-weight: 700; color: #2d2318; cursor: pointer; }
+.chip-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-n { background: #b5562f; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 12px; }
+.chip.chip-done { opacity: 0.55; }
+.chip.chip-done .chip-n { background: #2e7d32; }
+.shop-group { scroll-margin-top: 50px; margin-bottom: 6px; }
+.shop-head { position: sticky; top: 50px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0; padding: 12px 14px; background: #e8e0d5; border-radius: 10px; font-size: 15px; font-weight: 800; color: #2d2318; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.shop-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-count { flex-shrink: 0; font-size: 13px; font-weight: 700; color: #6b5a44; }
+
 .item-card { background: #fff; border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
-.item-card.bought { opacity: 0.55; }
+.item-card.bought { opacity: 0.6; }
 .item-photo { width: 100%; height: 160px; object-fit: cover; display: block; }
 .item-photo-ph { width: 100%; height: 70px; display: flex; align-items: center; justify-content: center; background: #f2f2f7; color: #bbb; font-size: 12px; }
 .item-body { padding: 12px 14px; }
-.item-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
+.item-name { font-size: 15px; font-weight: 700; flex: 1; min-width: 0; }
 .item-sub { font-size: 12px; color: #888; margin-bottom: 8px; line-height: 1.6; }
-.item-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #eee; }
-.item-actions { display: flex; gap: 6px; }
+.item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .ia-btn { background: none; border: 1px solid #e0e0e0; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
-.ia-btn.green { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
-.ia-btn.orange { background: #fff3e0; color: #b5562f; border-color: #f0c090; }
 .ia-btn.red { color: #d03b2f; border-color: #ffd0ce; }
-.item-row { background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-.item-row.bought { opacity: 0.55; }
+
+/* 採購數量：卡片上直接加減 */
+.qty-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee; }
+.qty-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.qty-state.none { color: #1c1c1e; }
+.qty-state.part { color: #b5562f; }
+.qty-state.full { color: #2e7d32; }
+.qty-left { color: #888; font-weight: 600; }
+.qty-bar { height: 6px; background: #ececf0; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+.qty-bar i { display: block; height: 100%; background: #b5562f; border-radius: 3px; transition: width 0.15s; }
+.qty-bar.part i { background: #f0a050; }
+.qty-bar.full i { background: #43a047; }
+.qty-ctl { display: flex; align-items: center; gap: 10px; }
+.qty-btn { width: 56px; height: 52px; border: none; border-radius: 12px; background: #e9e9ee; color: #1c1c1e; font-size: 26px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+.qty-btn.plus { background: #1c1c1e; color: #fff; }
+.qty-btn:active { transform: scale(0.95); }
+.qty-val { flex: 1; text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.qty-val b { font-size: 28px; font-weight: 800; }
+.qty-val small { font-size: 15px; color: #999; font-weight: 600; }
+.qty-all { height: 52px; padding: 0 14px; border: 1px solid #a5d6a7; border-radius: 12px; background: #e8f5e9; color: #2e7d32; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+.qty-box.compact { margin-top: 8px; padding-top: 0; border-top: none; }
+.qty-box.compact .qty-bar { height: 4px; margin-bottom: 8px; }
+.qty-box.compact .qty-btn { width: 44px; height: 44px; font-size: 22px; border-radius: 10px; }
+.qty-box.compact .qty-all { height: 44px; padding: 0 10px; font-size: 13px; border-radius: 10px; }
+.qty-box.compact .qty-ctl { gap: 8px; }
+.qty-box.compact .qty-val b { font-size: 22px; }
+.qty-box.compact .qty-val small { font-size: 13px; }
+
+.item-row { background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.item-row.bought { opacity: 0.6; }
+.item-row .item-actions { flex-direction: column; }
 .item-row-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 .item-row-thumb-ph { width: 48px; height: 48px; border-radius: 8px; background: #f2f2f7; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 .item-row-info { flex: 1; min-width: 0; }
 .item-row-name { font-size: 14px; font-weight: 600; }
 .item-row-sub { font-size: 12px; color: #888; margin-top: 2px; }
-.item-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: flex-end; }
 .modal-overlay.open { display: flex; }
 .modal-sheet { background: #f2f2f7; border-radius: 20px 20px 0 0; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
@@ -75,48 +117,50 @@ input[type=file] { display: none; }
   <div class="header-count" id="hCount">0 筆</div>
 </div>
 
-<div class="form-card">
-  <div class="form-title">新增登記</div>
-  <div id="newPhotoSec">
-    <div class="photo-btns">
-      <div class="photo-btn" onclick="triggerPhoto('new',true)">📷 拍照</div>
-      <div class="photo-btn" onclick="triggerPhoto('new',false)">🖼 選圖</div>
+<div class="form-card" id="formCard">
+  <div class="form-title" id="formTitle" onclick="toggleForm()">▾ 新增登記</div>
+  <div id="formBody">
+    <div id="newPhotoSec">
+      <div class="photo-btns">
+        <div class="photo-btn" onclick="triggerPhoto('new',true)">📷 拍照</div>
+        <div class="photo-btn" onclick="triggerPhoto('new',false)">🖼 選圖</div>
+      </div>
     </div>
-  </div>
-  <input type="file" id="newPhotoInput" accept="image/*" onchange="onPhoto(event,'new')">
+    <input type="file" id="newPhotoInput" accept="image/*" onchange="onPhoto(event,'new')">
 
-  <div class="field-group">
-    <span class="field-label">商品名稱</span>
-    <input class="field-input" id="fName" placeholder="例如：muji 隨身牙膏錠 20入">
-  </div>
-  <div class="field-group">
-    <span class="field-label">款式 / 顏色（可新增多個）</span>
-    <div id="newStyleRows"></div>
-    <button class="add-style-btn" onclick="addStyle('new')">＋ 新增款式</button>
-  </div>
-  <div class="field-group">
-    <span class="field-label">店家</span>
-    <input class="field-input" id="fShop" placeholder="例如：藥妝店 A、唐吉訶德">
-  </div>
-  <div class="field-row">
     <div class="field-group">
-      <span class="field-label">需求數量</span>
-      <input class="field-input" id="fQty" type="number" value="1" min="1">
+      <span class="field-label">商品名稱</span>
+      <input class="field-input" id="fName" placeholder="例如：muji 隨身牙膏錠 20入">
     </div>
     <div class="field-group">
-      <span class="field-label">售價（單價）</span>
-      <input class="field-input" id="fPrice" type="number" placeholder="0">
+      <span class="field-label">款式 / 顏色（可新增多個）</span>
+      <div id="newStyleRows"></div>
+      <button class="add-style-btn" onclick="addStyle('new')">＋ 新增款式</button>
     </div>
+    <div class="field-group">
+      <span class="field-label">店家</span>
+      <input class="field-input" id="fShop" placeholder="例如：藥妝店 A、唐吉訶德">
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <span class="field-label">需求數量</span>
+        <input class="field-input" id="fQty" type="number" value="1" min="1">
+      </div>
+      <div class="field-group">
+        <span class="field-label">售價（單價）</span>
+        <input class="field-input" id="fPrice" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="field-group">
+      <span class="field-label">成本</span>
+      <input class="field-input" id="fCost" type="number" placeholder="0">
+    </div>
+    <div class="field-group">
+      <span class="field-label">客人（選填）</span>
+      <input class="field-input" id="fCustomer" placeholder="可先不填，之後再補">
+    </div>
+    <button class="btn-add" onclick="addItem()">＋ 加入清單</button>
   </div>
-  <div class="field-group">
-    <span class="field-label">成本</span>
-    <input class="field-input" id="fCost" type="number" placeholder="0">
-  </div>
-  <div class="field-group">
-    <span class="field-label">客人（選填）</span>
-    <input class="field-input" id="fCustomer" placeholder="可先不填，之後再補">
-  </div>
-  <button class="btn-add" onclick="addItem()">＋ 加入清單</button>
 </div>
 
 <div class="action-btns">
@@ -139,16 +183,46 @@ input[type=file] { display: none; }
 <input type="file" id="editPhotoInput" accept="image/*" onchange="onPhoto(event,'edit')">
 
 <script>
-var SK = "jpfk_v3";
-var items = [], viewMode = "card", filterMode = "all";
+var SK = "jpfk_v3";          // 品項資料（沿用原本的 key，舊資料不會遺失）
+var UK = "jpfk_ui_v1";       // 檢視偏好
+var items = [], viewMode = "card", filterMode = "all", groupShop = false, formOpen = true;
+var collapsed = Object.create(null), shopKeys = [], renderTimer = null;
 var editId = null, newPhoto = null, editPhoto = null;
 var newStyles = [], editStyles = [];
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
 function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function load() { try { items = JSON.parse(localStorage.getItem(SK)) || []; } catch(e) { items = []; } }
+function load() {
+  try { items = JSON.parse(localStorage.getItem(SK)) || []; } catch(e) { items = []; }
+  items.forEach(function(it){ if (it.boughtQty === undefined) it.boughtQty = it.bought ? it.qty : 0; });
+}
 function save() { try { localStorage.setItem(SK, JSON.stringify(items)); } catch(e) { showToast("儲存失敗"); } }
+function loadUI() {
+  try {
+    var u = JSON.parse(localStorage.getItem(UK)) || {};
+    if (u.view) viewMode = u.view;
+    if (u.filter) filterMode = u.filter;
+    groupShop = !!u.group;
+    formOpen = u.form !== false;
+  } catch(e) {}
+}
+function saveUI() {
+  try { localStorage.setItem(UK, JSON.stringify({view:viewMode, filter:filterMode, group:groupShop, form:formOpen})); } catch(e) {}
+}
 function showToast(m) { var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },1800); }
+
+// 採購狀態
+function getBought(it) { return it.boughtQty !== undefined ? it.boughtQty : (it.bought ? it.qty : 0); }
+function isFull(it) { return getBought(it) >= it.qty; }
+function shopKey(it) { return it.shop || "（未填店家）"; }
+function shopStats(k) {
+  var total = 0, done = 0;
+  items.forEach(function(x){ if (shopKey(x) === k) { total++; if (isFull(x)) done++; } });
+  return { total: total, done: done };
+}
+function shopDone(k) { var s = shopStats(k); return s.total > 0 && s.done === s.total; }
+function isShopCollapsed(k) { return (k in collapsed) ? collapsed[k] : shopDone(k); }
+function countText(s) { return s.done === s.total ? "全部買齊 ✅" : s.done + "/" + s.total + " 已買齊"; }
 
 // Photo
 function triggerPhoto(mode, useCamera) {
@@ -226,7 +300,7 @@ function addItem() {
   var name = (document.getElementById("fName").value||"").trim();
   if (!name) { showToast("請輸入商品名稱"); return; }
   syncStyles("new");
-  items.unshift({
+  var it = {
     id: uid(), name: name,
     styles: newStyles.map(function(v){return v.trim();}).filter(Boolean),
     shop: (document.getElementById("fShop").value||"").trim(),
@@ -234,8 +308,10 @@ function addItem() {
     price: (document.getElementById("fPrice").value||"").trim(),
     cost: (document.getElementById("fCost").value||"").trim(),
     customer: (document.getElementById("fCustomer").value||"").trim(),
-    photo: newPhoto, bought: false
-  });
+    photo: newPhoto, bought: false, boughtQty: 0
+  };
+  items.unshift(it);
+  delete collapsed[shopKey(it)];
   save();
   ["fName","fShop","fCost","fCustomer"].forEach(function(id){ document.getElementById(id).value=""; });
   document.getElementById("fQty").value="1";
@@ -245,40 +321,69 @@ function addItem() {
   render(); showToast("已加入清單 ✓");
 }
 
-function openBoughtModal(id) {
-  var it = items.find(function(x){return x.id===id;}); if (!it) return;
-  var current = it.boughtQty !== undefined ? it.boughtQty : (it.bought ? it.qty : 0);
-  document.getElementById("modalSheet").innerHTML =
-    '<div class="modal-title">登記採購數量</div>' +
-    '<div style="background:#f2f2f7;border-radius:10px;padding:12px 14px;margin-bottom:16px;">' +
-      '<div style="font-size:15px;font-weight:700;">'+esc(it.name)+'</div>' +
-      '<div style="font-size:13px;color:#888;margin-top:4px;">需求 '+it.qty+' 個</div>' +
-    '</div>' +
-    '<div class="field-group"><span class="field-label">今天實際買到幾個？</span>' +
-      '<div style="display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 0;">' +
-        '<button style="width:48px;height:48px;border-radius:50%;border:none;background:#e0e0e0;font-size:24px;font-weight:700;cursor:pointer;" onclick="changeBoughtQty(-1)">−</button>' +
-        '<span id="boughtQtyVal" style="font-size:32px;font-weight:800;min-width:48px;text-align:center;">'+current+'</span>' +
-        '<button style="width:48px;height:48px;border-radius:50%;border:none;background:#e0e0e0;font-size:24px;font-weight:700;cursor:pointer;" onclick="changeBoughtQty(1)">＋</button>' +
-      '</div>' +
-    '</div>' +
-    '<div class="modal-actions"><button class="modal-cancel" onclick="closeModal()">取消</button><button class="modal-save" onclick="saveBoughtQty(\''+id+'\')">儲存</button></div>';
-  document.getElementById("modal").classList.add("open");
+// 採購數量（卡片上直接加減）
+function qtyInner(it, compact) {
+  var b = getBought(it), q = it.qty;
+  var full = b >= q, partial = b > 0 && !full;
+  var state = full ? "full" : partial ? "part" : "none";
+  var pct = Math.min(100, Math.round(b / q * 100));
+  var label = full ? "✅ 全數買齊" : partial ? "⚡ 部分採購" : "需購 " + q + " 個";
+  var left = full ? (b > q ? "多買 " + (b - q) : "") : "還差 " + (q - b);
+  return (compact ? '' : '<div class="qty-top"><span class="qty-state '+state+'">'+label+'</span><span class="qty-left">'+left+'</span></div>') +
+    '<div class="qty-bar '+state+'"><i style="width:'+pct+'%"></i></div>' +
+    '<div class="qty-ctl">' +
+      '<button class="qty-btn" onclick="bump(\''+it.id+'\',-1)">−</button>' +
+      '<div class="qty-val" onclick="promptQty(\''+it.id+'\')"><b>'+b+'</b><small> / '+q+'</small></div>' +
+      '<button class="qty-btn plus" onclick="bump(\''+it.id+'\',1)">＋</button>' +
+      (full ? '' : '<button class="qty-all" onclick="setBought(\''+it.id+'\','+q+')">買齊</button>') +
+    '</div>';
+}
+function findItem(id) { return items.find(function(x){return x.id===id;}); }
+function bump(id, d) { var it = findItem(id); if (it) setBought(id, getBought(it) + d); }
+function promptQty(id) {
+  var it = findItem(id); if (!it) return;
+  var v = prompt("實際買到幾個？", getBought(it));
+  if (v === null) return;
+  var n = parseInt(v);
+  if (isNaN(n) || n < 0) { showToast("請輸入數字"); return; }
+  setBought(id, n);
+}
+function setBought(id, n) {
+  var it = findItem(id); if (!it) return;
+  var before = isFull(it);
+  it.boughtQty = Math.max(0, n);
+  it.bought = it.boughtQty >= it.qty;
+  save();
+  refreshCard(id);
+  refreshShopMeta();
+  // 買齊狀態改變時，稍等一下再重排（讓你先看到變化，也避免版面突然跳動）
+  if (before !== isFull(it) || renderTimer) scheduleRender();
+}
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(function(){ renderTimer = null; render(); }, 900);
+}
+function refreshCard(id) {
+  var it = findItem(id); if (!it) return;
+  var box = document.getElementById("qc-" + id);
+  if (box) box.innerHTML = qtyInner(it, box.classList.contains("compact"));
+  var card = document.getElementById("card-" + id);
+  if (card) card.classList.toggle("bought", isFull(it));
+}
+function refreshShopMeta() {
+  if (!groupShop) return;
+  shopKeys.forEach(function(k, i){
+    var s = shopStats(k);
+    var sc = document.getElementById("sc-" + i);
+    if (sc) sc.textContent = countText(s);
+    var ch = document.getElementById("chip-" + i);
+    if (ch) {
+      ch.classList.toggle("chip-done", s.done === s.total);
+      ch.querySelector(".chip-n").textContent = (s.total - s.done) > 0 ? (s.total - s.done) : "✓";
+    }
+  });
 }
 
-var tempBoughtQty = 0;
-function changeBoughtQty(d) {
-  var el = document.getElementById("boughtQtyVal"); if (!el) return;
-  tempBoughtQty = Math.max(0, parseInt(el.textContent) + d);
-  el.textContent = tempBoughtQty;
-}
-function saveBoughtQty(id) {
-  var el = document.getElementById("boughtQtyVal");
-  var qty = el ? parseInt(el.textContent) : 0;
-  var it = items.find(function(x){return x.id===id;}); if (!it) return;
-  it.boughtQty = qty;
-  it.bought = qty >= it.qty;
-  save(); closeModal(); render(); showToast("已更新採購數量 ✓");
-}
 function deleteItem(id) {
   if (!confirm("確定刪除？")) return;
   items = items.filter(function(x){return x.id!==id;});
@@ -287,7 +392,7 @@ function deleteItem(id) {
 
 // Edit modal
 function openEdit(id) {
-  var it = items.find(function(x){return x.id===id;}); if (!it) return;
+  var it = findItem(id); if (!it) return;
   editId=id; editPhoto=it.photo||null; editStyles=(it.styles||[]).slice();
   var photoHtml = editPhoto
     ? '<img class="photo-preview" src="'+editPhoto+'"><div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 重拍</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 換圖</div></div>'
@@ -312,8 +417,9 @@ function openEdit(id) {
   document.getElementById("modal").classList.add("open");
 }
 function saveEdit() {
-  var it = items.find(function(x){return x.id===editId;}); if (!it) return;
+  var it = findItem(editId); if (!it) return;
   syncStyles("edit");
+  var b = getBought(it);
   it.name=(document.getElementById("eName").value||"").trim();
   it.styles=editStyles.map(function(v){return v.trim();}).filter(Boolean);
   it.shop=(document.getElementById("eShop").value||"").trim();
@@ -322,27 +428,43 @@ function saveEdit() {
   it.cost=(document.getElementById("eCost").value||"").trim();
   it.customer=(document.getElementById("eCustomer").value||"").trim();
   it.photo=editPhoto;
+  it.boughtQty = b;
+  it.bought = b >= it.qty;
+  delete collapsed[shopKey(it)];
   save(); closeModal(); render(); showToast("已儲存 ✓");
 }
 function closeModal() { document.getElementById("modal").classList.remove("open"); }
 function modalBgClick(e) { if (e.target===document.getElementById("modal")) closeModal(); }
 
-// View/Filter
-function setView(v) {
-  viewMode=v;
-  document.getElementById("btnCard").className="action-btn "+(v==="card"?"dark":"light");
-  document.getElementById("btnList").className="action-btn "+(v==="list"?"dark":"light");
+// View / Filter / Group
+function applyUI() {
+  document.getElementById("btnCard").className="action-btn "+(viewMode==="card"?"dark":"light");
+  document.getElementById("btnList").className="action-btn "+(viewMode==="list"?"dark":"light");
+  document.getElementById("btnAll").className="action-btn "+(filterMode==="all"?"dark":"light");
+  document.getElementById("btnUnbought").className="action-btn "+(filterMode==="unbought"?"filter-active":"warn-btn");
+  document.getElementById("btnGroupShop").className="action-btn "+(groupShop?"dark":"light");
+  document.getElementById("formBody").style.display = formOpen ? "" : "none";
+  document.getElementById("formTitle").textContent = (formOpen ? "▾ " : "▸ ") + "新增登記";
+  document.getElementById("formCard").classList.toggle("closed", !formOpen);
+}
+function setView(v) { viewMode=v; applyUI(); saveUI(); render(); }
+function setFilter(f) { filterMode=f; applyUI(); saveUI(); render(); }
+function toggleGroupShop() { groupShop=!groupShop; applyUI(); saveUI(); render(); }
+function toggleForm() { formOpen=!formOpen; applyUI(); saveUI(); }
+function toggleShop(i) {
+  var k = shopKeys[i]; if (k === undefined) return;
+  collapsed[k] = !isShopCollapsed(k);
   render();
 }
-function setFilter(f) {
-  filterMode=f;
-  document.getElementById("btnAll").className="action-btn "+(f==="all"?"dark":"light");
-  document.getElementById("btnUnbought").className="action-btn "+(f==="unbought"?"filter-active":"warn-btn");
-  render();
+function jumpShop(i) {
+  var k = shopKeys[i]; if (k === undefined) return;
+  if (isShopCollapsed(k)) { collapsed[k] = false; render(); }
+  var el = document.getElementById("shop-" + i);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function copyAll() {
-  var list = filterMode==="unbought" ? items.filter(function(x){return !x.bought;}) : items;
+  var list = filterMode==="unbought" ? items.filter(function(x){return !isFull(x);}) : items;
   if (!list.length) { showToast("沒有項目"); return; }
   var text = list.map(function(it){
     var line = "・"+it.name;
@@ -352,7 +474,9 @@ function copyAll() {
     if (it.cost) line += "（成本$"+it.cost+"）";
     if (it.customer) line += "　("+it.customer+")";
     if (it.shop) line += "　["+it.shop+"]";
-    if (it.bought) line += " ✓";
+    var b = getBought(it);
+    if (isFull(it)) line += " ✓";
+    else if (b > 0) line += "（已買"+b+"/"+it.qty+"）";
     return line;
   }).join("\n");
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ showToast("已複製 ✓"); });
@@ -363,40 +487,52 @@ function clearAll() {
   items=[]; save(); render(); showToast("已清空");
 }
 
-var groupShop = false;
-
-function toggleGroupShop() {
-  groupShop = !groupShop;
-  document.getElementById("btnGroupShop").className = "action-btn " + (groupShop ? "dark" : "light");
-  render();
-}
-
 function render() {
   var sec = document.getElementById("itemsSec");
   document.getElementById("hCount").textContent = items.length+" 筆";
-  var list = filterMode==="unbought" ? items.filter(function(x){ return (x.boughtQty||0) < x.qty; }) : items;
-  if (!list.length) { sec.innerHTML='<div class="empty-state">'+(filterMode==="unbought"?"🎉 全部買齊了！":"還沒有品項")+'</div>'; return; }
+  var list = filterMode==="unbought" ? items.filter(function(x){ return !isFull(x); }) : items;
+  if (!list.length) {
+    shopKeys = [];
+    sec.innerHTML='<div class="empty-state">'+(filterMode==="unbought"?"🎉 全部買齊了！":"還沒有品項")+'</div>';
+    return;
+  }
 
   var html = "";
 
   if (groupShop) {
-    // 依店家分組
-    var shopMap = {};
+    var shopMap = {}, order = [];
     list.forEach(function(it) {
-      var shop = it.shop || "（未填店家）";
-      if (!shopMap[shop]) shopMap[shop] = [];
-      shopMap[shop].push(it);
+      var k = shopKey(it);
+      if (!shopMap[k]) { shopMap[k] = []; order.push(k); }
+      shopMap[k].push(it);
     });
-    Object.keys(shopMap).forEach(function(shop) {
-      var shopItems = shopMap[shop];
-      var unboughtCount = shopItems.filter(function(x){ return (x.boughtQty||0) < x.qty; }).length;
-      html += '<div class="section-head">🏪 ' + esc(shop) + '（' + shopItems.length + ' 項' + (unboughtCount > 0 ? '，還差 ' + unboughtCount + ' 項' : '，全部買齊✅') + '）</div>';
-      html += shopItems.map(renderItem).join("");
+    // 還有東西沒買的店家排前面，全部買齊的沉到最後
+    order.sort(function(a, b){ return (shopDone(a)?1:0) - (shopDone(b)?1:0); });
+    shopKeys = order;
+
+    html += '<div class="shop-jump">' + order.map(function(k, i){
+      var s = shopStats(k);
+      var left = s.total - s.done;
+      return '<div class="chip'+(left===0?' chip-done':'')+'" id="chip-'+i+'" onclick="jumpShop('+i+')">' +
+        '<span class="chip-name">'+esc(k)+'</span><span class="chip-n">'+(left>0?left:'✓')+'</span></div>';
+    }).join("") + '</div>';
+
+    order.forEach(function(k, i) {
+      var s = shopStats(k);
+      var col = isShopCollapsed(k);
+      var arr = shopMap[k].slice().sort(function(a, b){ return (isFull(a)?1:0) - (isFull(b)?1:0); });
+      html += '<div class="shop-group" id="shop-'+i+'">' +
+        '<div class="shop-head" onclick="toggleShop('+i+')">' +
+          '<span class="shop-name">'+(col?'▸':'▾')+' 🏪 '+esc(k)+'</span>' +
+          '<span class="shop-count" id="sc-'+i+'">'+countText(s)+'</span>' +
+        '</div>' +
+        (col ? '' : arr.map(renderItem).join("")) +
+      '</div>';
     });
   } else {
-    // 依採購狀態分組
-    var unbought = list.filter(function(x){ return (x.boughtQty||0) < x.qty; });
-    var bought = list.filter(function(x){ return (x.boughtQty||0) >= x.qty; });
+    shopKeys = [];
+    var unbought = list.filter(function(x){ return !isFull(x); });
+    var bought = list.filter(function(x){ return isFull(x); });
     if (unbought.length) { html += '<div class="section-head">🛒 尚未採購（'+unbought.length+'）</div>'+unbought.map(renderItem).join(""); }
     if (bought.length) { html += '<div class="section-head">✅ 已採購（'+bought.length+'）</div>'+bought.map(renderItem).join(""); }
   }
@@ -406,48 +542,34 @@ function render() {
 
 function renderItem(it) {
   var styles = it.styles||[];
-  var boughtQty = it.boughtQty !== undefined ? it.boughtQty : (it.bought ? it.qty : 0);
-  var isFull = boughtQty >= it.qty;
-  var isPartial = boughtQty > 0 && boughtQty < it.qty;
+  var full = isFull(it);
   var sub=[];
   if (styles.length) sub.push(styles.join("、"));
   if (it.shop) sub.push("📍"+it.shop);
   if (it.customer) sub.push("👤"+it.customer);
   if (it.price) sub.push("售$"+it.price+(it.cost?"　成本$"+it.cost:""));
-  var subHtml = sub.length ? '<div class="item-sub">'+sub.map(esc).join("　")+'</div>' : "";
-  var qtyLabel = isFull ? "✅ 全數買齊 ×"+it.qty :
-    isPartial ? "⚡ 已買"+boughtQty+"／需"+it.qty : "需購 ×"+it.qty;
-  var qtyColor = isFull ? "#2e7d32" : isPartial ? "#b5562f" : "#1c1c1e";
-  var btnLabel = isFull ? "✅ 已買齊" : isPartial ? "⚡ 部分採購" : "⬜ 登記採購";
-  var btnClass = "ia-btn"+(isFull?" green":isPartial?" orange":"");
+  var actions = '<div class="item-actions">' +
+    '<button class="ia-btn" onclick="openEdit(\''+it.id+'\')">✏️</button>' +
+    '<button class="ia-btn red" onclick="deleteItem(\''+it.id+'\')">✕</button>' +
+  '</div>';
   if (viewMode==="card") {
+    var subHtml = sub.length ? '<div class="item-sub">'+sub.map(esc).join("　")+'</div>' : "";
     var photoHtml = it.photo ? '<img class="item-photo" src="'+it.photo+'">' : '<div class="item-photo-ph">尚無照片</div>';
-    return '<div class="item-card'+(isFull?" bought":"")+'">'+photoHtml+
+    return '<div class="item-card'+(full?" bought":"")+'" id="card-'+it.id+'">'+photoHtml+
       '<div class="item-body">' +
-        '<div class="item-name">'+esc(it.name)+'</div>'+subHtml+
-        '<div class="item-footer">' +
-          '<span style="font-size:13px;font-weight:700;color:'+qtyColor+'">'+qtyLabel+'</span>' +
-          '<div class="item-actions">' +
-            '<button class="'+btnClass+'" onclick="openBoughtModal(\''+it.id+'\')">'+btnLabel+'</button>' +
-            '<button class="ia-btn" onclick="openEdit(\''+it.id+'\')">✏️</button>' +
-            '<button class="ia-btn red" onclick="deleteItem(\''+it.id+'\')">✕</button>' +
-          '</div>' +
-        '</div>' +
+        '<div class="item-head"><div class="item-name">'+esc(it.name)+'</div>'+actions+'</div>'+subHtml+
+        '<div class="qty-box" id="qc-'+it.id+'">'+qtyInner(it,false)+'</div>' +
       '</div></div>';
   } else {
     var thumb = it.photo ? '<img class="item-row-thumb" src="'+it.photo+'">' : '<div class="item-row-thumb-ph">📦</div>';
-    return '<div class="item-row'+(isFull?" bought":"")+'">'+thumb+
-      '<div class="item-row-info"><div class="item-row-name">'+esc(it.name)+'</div>'+(sub.length?'<div class="item-row-sub">'+sub.map(esc).join("・")+'</div>':'')+
-      '</div><div class="item-row-right"><span style="font-size:13px;font-weight:700;color:'+qtyColor+'">'+qtyLabel+'</span>' +
-      '<div class="item-actions">' +
-        '<button class="'+btnClass+'" onclick="openBoughtModal(\''+it.id+'\')">'+btnLabel+'</button>' +
-        '<button class="ia-btn" onclick="openEdit(\''+it.id+'\')">✏️</button>' +
-        '<button class="ia-btn red" onclick="deleteItem(\''+it.id+'\')">✕</button>' +
-      '</div></div></div>';
+    return '<div class="item-row'+(full?" bought":"")+'" id="card-'+it.id+'">'+thumb+
+      '<div class="item-row-info"><div class="item-row-name">'+esc(it.name)+'</div>'+
+        (sub.length?'<div class="item-row-sub">'+sub.map(esc).join("・")+'</div>':'')+
+        '<div class="qty-box compact" id="qc-'+it.id+'">'+qtyInner(it,true)+'</div>' +
+      '</div>'+actions+'</div>';
   }
 }
 
-load(); render();
+load(); loadUI(); applyUI(); render();
 </script>
-</body>
-</html>
+</body></html>
