@@ -37,6 +37,13 @@ body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f
 .items-section { margin: 0 14px; }
 .section-head { font-size: 14px; font-weight: 800; color: #2d2318; letter-spacing: 0.02em; margin: 16px 0 8px; padding: 8px 12px; background: #e8e0d5; border-radius: 10px; }
 
+/* 整體進度 */
+.progress { background: #2d2318; color: #cbbfa8; padding: 0 18px 14px; }
+.progress-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.progress-row b { color: #fff; font-weight: 800; }
+.progress-bar { height: 8px; background: #4a3d2e; border-radius: 4px; overflow: hidden; }
+.progress-bar i { display: block; height: 100%; width: 0; background: #43a047; border-radius: 4px; transition: width 0.2s; }
+
 /* 店家快速跳轉列 + 店家分組（可固定、可收合） */
 .shop-jump { position: sticky; top: 0; z-index: 30; background: #f2f2f7; margin: 0 -14px; padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .chip { flex-shrink: 0; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 17px; background: #fff; border: 1px solid #e0e0e0; font-size: 13px; font-weight: 700; color: #2d2318; cursor: pointer; }
@@ -51,7 +58,7 @@ body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f
 
 .item-card { background: #fff; border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
 .item-card.bought { opacity: 0.6; }
-.item-photo { width: 100%; height: 160px; object-fit: cover; display: block; }
+.item-photo { width: 100%; height: 160px; object-fit: cover; display: block; cursor: pointer; }
 .item-photo-ph { width: 100%; height: 70px; display: flex; align-items: center; justify-content: center; background: #f2f2f7; color: #bbb; font-size: 12px; }
 .item-body { padding: 12px 14px; }
 .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
@@ -91,7 +98,7 @@ body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f
 .item-row { background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
 .item-row.bought { opacity: 0.6; }
 .item-row .item-actions { flex-direction: column; }
-.item-row-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.item-row-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; cursor: pointer; }
 .item-row-thumb-ph { width: 48px; height: 48px; border-radius: 8px; background: #f2f2f7; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 .item-row-info { flex: 1; min-width: 0; }
 .item-row-name { font-size: 14px; font-weight: 600; }
@@ -106,15 +113,34 @@ body { font-family: -apple-system, "PingFang TC", sans-serif; background: #f2f2f
 .modal-cancel { background: #e0e0e0; color: #1c1c1e; }
 .modal-save { background: #1c1c1e; color: #fff; }
 .empty-state { text-align: center; padding: 40px 20px; color: #bbb; font-size: 14px; }
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 300; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 500; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
 .toast.show { opacity: 1; }
 input[type=file] { display: none; }
+
+/* 全螢幕大圖（給店員看） */
+.viewer { position: fixed; inset: 0; background: #0e0f0e; z-index: 400; display: none; flex-direction: column; }
+.viewer.open { display: flex; }
+.viewer-top { display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 20px; color: #a9adaa; font-size: 13px; flex-shrink: 0; }
+.viewer-x { width: 44px; height: 44px; border-radius: 22px; border: 1.5px solid #5b625e; background: none; color: #fff; font-size: 20px; cursor: pointer; font-family: inherit; }
+.viewer-stage { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; align-items: center; justify-content: center; padding: 0 12px; }
+.viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+.viewer-stage.zoom { display: block; }
+.viewer-stage.zoom img { max-width: none; max-height: none; width: 250%; border-radius: 0; }
+.viewer-info { padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); color: #fff; flex-shrink: 0; }
+.viewer-name { font-size: 18px; font-weight: 800; line-height: 1.35; }
+.viewer-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 14px; color: #d8d6ce; flex-wrap: wrap; }
+.viewer-left { font-size: 13px; font-weight: 700; color: #8a4b08; background: #fef3e2; border-radius: 8px; padding: 6px 10px; }
+.viewer-left.done { color: #1b5e20; background: #e8f5e9; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="header-title">📦 現場下單登記</div>
   <div class="header-count" id="hCount">0 筆</div>
+</div>
+<div class="progress">
+  <div class="progress-row"><span>整體進度</span><b id="pText">0 / 0 件</b></div>
+  <div class="progress-bar"><i id="pBar"></i></div>
 </div>
 
 <div class="form-card" id="formCard">
@@ -170,7 +196,7 @@ input[type=file] { display: none; }
   <button class="action-btn warn-btn" id="btnUnbought" onclick="setFilter('unbought')">⚠️ 只看未買齊</button>
   <button class="action-btn light" id="btnGroupShop" onclick="toggleGroupShop()">🏪 依店家分組</button>
   <button class="action-btn light" onclick="copyAll()">📋 複製整理文字</button>
-  <button class="action-btn danger-btn" onclick="clearAll()">清空全部</button>
+  <button class="action-btn danger-btn" style="grid-column: 1 / -1" onclick="clearAll()">清空全部</button>
 </div>
 
 <div class="items-section" id="itemsSec"></div>
@@ -178,6 +204,17 @@ input[type=file] { display: none; }
 
 <div class="modal-overlay" id="modal" onclick="modalBgClick(event)">
   <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<div class="viewer" id="viewer">
+  <div class="viewer-top">
+    <span>點圖可放大／縮小</span>
+    <button class="viewer-x" aria-label="關閉大圖" onclick="closeViewer()">✕</button>
+  </div>
+  <div class="viewer-stage" id="viewerStage" onclick="viewerStageClick(event)">
+    <img id="viewerImg" alt="商品照片" onclick="toggleZoom(event)">
+  </div>
+  <div class="viewer-info" id="viewerInfo"></div>
 </div>
 
 <input type="file" id="editPhotoInput" accept="image/*" onchange="onPhoto(event,'edit')">
@@ -189,6 +226,7 @@ var items = [], viewMode = "card", filterMode = "all", groupShop = false, formOp
 var collapsed = Object.create(null), shopKeys = [], renderTimer = null;
 var editId = null, newPhoto = null, editPhoto = null;
 var newStyles = [], editStyles = [];
+var wakeLock = null;
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
 function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -196,7 +234,7 @@ function load() {
   try { items = JSON.parse(localStorage.getItem(SK)) || []; } catch(e) { items = []; }
   items.forEach(function(it){ if (it.boughtQty === undefined) it.boughtQty = it.bought ? it.qty : 0; });
 }
-function save() { try { localStorage.setItem(SK, JSON.stringify(items)); } catch(e) { showToast("儲存失敗"); } }
+function save() { try { localStorage.setItem(SK, JSON.stringify(items)); } catch(e) { showToast("儲存失敗（空間可能已滿，請刪除一些品項或照片）"); } }
 function loadUI() {
   try {
     var u = JSON.parse(localStorage.getItem(UK)) || {};
@@ -224,6 +262,14 @@ function shopDone(k) { var s = shopStats(k); return s.total > 0 && s.done === s.
 function isShopCollapsed(k) { return (k in collapsed) ? collapsed[k] : shopDone(k); }
 function countText(s) { return s.done === s.total ? "全部買齊 ✅" : s.done + "/" + s.total + " 已買齊"; }
 
+// 整體進度（以件數計算）
+function updateProgress() {
+  var total = 0, got = 0;
+  items.forEach(function(it){ total += it.qty; got += Math.min(getBought(it), it.qty); });
+  document.getElementById("pText").textContent = got + " / " + total + " 件";
+  document.getElementById("pBar").style.width = (total ? Math.round(got / total * 100) : 0) + "%";
+}
+
 // Photo
 function triggerPhoto(mode, useCamera) {
   var id = mode === "new" ? "newPhotoInput" : "editPhotoInput";
@@ -238,10 +284,10 @@ function onPhoto(event, mode) {
     var img = new Image();
     img.onload = function() {
       var c = document.createElement("canvas");
-      var s = Math.min(1, 800/img.width);
+      var s = Math.min(1, 1024/img.width);
       c.width = img.width*s; c.height = img.height*s;
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      var data = c.toDataURL("image/jpeg",0.72);
+      var data = c.toDataURL("image/jpeg",0.75);
       if (mode === "new") { newPhoto = data; renderNewPhoto(); }
       else { editPhoto = data; renderEditPhoto(); }
     };
@@ -266,6 +312,29 @@ function renderEditPhoto() {
       '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 重拍</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 換圖</div></div>'
     : '<div class="photo-btns"><div class="photo-btn" onclick="triggerPhoto(\'edit\',true)">📷 拍照</div><div class="photo-btn" onclick="triggerPhoto(\'edit\',false)">🖼 選圖</div></div>';
 }
+
+// 全螢幕大圖
+function openViewer(id) {
+  var it = findItem(id); if (!it || !it.photo) return;
+  document.getElementById("viewerImg").src = it.photo;
+  document.getElementById("viewerStage").classList.remove("zoom");
+  var left = it.qty - getBought(it);
+  var meta = [];
+  if (it.styles && it.styles.length) meta.push('<span>款式：' + esc(it.styles.join("、")) + '</span>');
+  meta.push(left > 0 ? '<span class="viewer-left">還差 ' + left + ' 件</span>' : '<span class="viewer-left done">已買齊</span>');
+  document.getElementById("viewerInfo").innerHTML =
+    '<div class="viewer-name">' + esc(it.name) + '</div><div class="viewer-meta">' + meta.join("") + '</div>';
+  document.getElementById("viewer").classList.add("open");
+  try {
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){ wakeLock = l; }).catch(function(){});
+  } catch(e) {}
+}
+function closeViewer() {
+  document.getElementById("viewer").classList.remove("open");
+  if (wakeLock) { try { wakeLock.release(); } catch(e) {} wakeLock = null; }
+}
+function toggleZoom(e) { e.stopPropagation(); document.getElementById("viewerStage").classList.toggle("zoom"); }
+function viewerStageClick(e) { if (e.target === document.getElementById("viewerStage")) closeViewer(); }
 
 // Styles
 function syncStyles(prefix) {
@@ -356,6 +425,7 @@ function setBought(id, n) {
   save();
   refreshCard(id);
   refreshShopMeta();
+  updateProgress();
   // 買齊狀態改變時，稍等一下再重排（讓你先看到變化，也避免版面突然跳動）
   if (before !== isFull(it) || renderTimer) scheduleRender();
 }
@@ -482,6 +552,7 @@ function copyAll() {
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ showToast("已複製 ✓"); });
   else showToast("請手動複製");
 }
+
 function clearAll() {
   if (!confirm("確定清空全部？")) return;
   items=[]; save(); render(); showToast("已清空");
@@ -490,6 +561,7 @@ function clearAll() {
 function render() {
   var sec = document.getElementById("itemsSec");
   document.getElementById("hCount").textContent = items.length+" 筆";
+  updateProgress();
   var list = filterMode==="unbought" ? items.filter(function(x){ return !isFull(x); }) : items;
   if (!list.length) {
     shopKeys = [];
@@ -554,14 +626,14 @@ function renderItem(it) {
   '</div>';
   if (viewMode==="card") {
     var subHtml = sub.length ? '<div class="item-sub">'+sub.map(esc).join("　")+'</div>' : "";
-    var photoHtml = it.photo ? '<img class="item-photo" src="'+it.photo+'">' : '<div class="item-photo-ph">尚無照片</div>';
+    var photoHtml = it.photo ? '<img class="item-photo" src="'+it.photo+'" onclick="openViewer(\''+it.id+'\')">' : '<div class="item-photo-ph">尚無照片</div>';
     return '<div class="item-card'+(full?" bought":"")+'" id="card-'+it.id+'">'+photoHtml+
       '<div class="item-body">' +
         '<div class="item-head"><div class="item-name">'+esc(it.name)+'</div>'+actions+'</div>'+subHtml+
         '<div class="qty-box" id="qc-'+it.id+'">'+qtyInner(it,false)+'</div>' +
       '</div></div>';
   } else {
-    var thumb = it.photo ? '<img class="item-row-thumb" src="'+it.photo+'">' : '<div class="item-row-thumb-ph">📦</div>';
+    var thumb = it.photo ? '<img class="item-row-thumb" src="'+it.photo+'" onclick="openViewer(\''+it.id+'\')">' : '<div class="item-row-thumb-ph">📦</div>';
     return '<div class="item-row'+(full?" bought":"")+'" id="card-'+it.id+'">'+thumb+
       '<div class="item-row-info"><div class="item-row-name">'+esc(it.name)+'</div>'+
         (sub.length?'<div class="item-row-sub">'+sub.map(esc).join("・")+'</div>':'')+
